@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\UnitConversion.Application\UnitConversion.Application.csproj" />
+    <ProjectReference Include="..\UnitConversion.Domain\UnitConversion.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
