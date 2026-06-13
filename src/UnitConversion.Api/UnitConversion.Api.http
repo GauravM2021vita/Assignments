@@ -1,6 +1,47 @@
 @UnitConversion.Api_HostAddress = http://localhost:5099
+@ApiKey = local-dev-api-key
+@JwtToken = paste-token-here
 
-GET {{UnitConversion.Api_HostAddress}}/weatherforecast/
+### V1: list categories with API key
+GET {{UnitConversion.Api_HostAddress}}/api/v1/categories
+X-API-KEY: {{ApiKey}}
 Accept: application/json
 
-###
+### V1: convert with API key
+POST {{UnitConversion.Api_HostAddress}}/api/v1/conversions/convert
+X-API-KEY: {{ApiKey}}
+Content-Type: application/json
+
+{
+  "category": "length",
+  "fromUnit": "meter",
+  "toUnit": "foot",
+  "value": 1
+}
+
+### V2: login for JWT
+POST {{UnitConversion.Api_HostAddress}}/api/v2/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Password123!"
+}
+
+### V2: list categories with JWT
+GET {{UnitConversion.Api_HostAddress}}/api/v2/categories
+Authorization: Bearer {{JwtToken}}
+Accept: application/json
+
+### V2: convert with JWT
+POST {{UnitConversion.Api_HostAddress}}/api/v2/conversions/convert
+Authorization: Bearer {{JwtToken}}
+Content-Type: application/json
+
+{
+  "category": "temperature",
+  "fromUnit": "celsius",
+  "toUnit": "fahrenheit",
+  "value": 100
+}
+

@@ -1,5 +1,7 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UnitConversion.Api.Authentication;
 using UnitConversion.Application.Conversions;
 using UnitConversion.Application.Conversions.Dtos;
 
@@ -9,8 +11,9 @@ namespace UnitConversion.Api.Controllers;
 /// Provides unit conversion operations.
 /// </summary>
 [ApiController]
+[Authorize(AuthenticationSchemes = ApiKeyAuthenticationDefaults.AuthenticationScheme)]
 [Route("api/v1/conversions")]
-[Tags("Conversions")]
+[Tags("V1 Conversions")]
 public sealed class ConversionsController(IMediator mediator) : ControllerBase
 {
     /// <summary>
@@ -33,4 +36,3 @@ public sealed class ConversionsController(IMediator mediator) : ControllerBase
         return Ok(response);
     }
 }
-

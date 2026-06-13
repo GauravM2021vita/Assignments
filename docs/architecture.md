@@ -2,7 +2,7 @@
 
 ## Layers
 
-`UnitConversion.Api` contains controllers, middleware, Swagger setup, rate limiting, API key enforcement, and application startup wiring.
+`UnitConversion.Api` contains versioned controllers, authentication configuration, Swagger setup, rate limiting, middleware, and application startup wiring.
 
 `UnitConversion.Application` contains MediatR queries, handlers, DTOs, FluentValidation validators, and the validation pipeline behavior.
 
@@ -10,15 +10,24 @@
 
 `UnitConversion.Infrastructure` contains in-memory unit data, repository implementation, concrete conversion strategies, and the conversion strategy factory.
 
+## Versioning Model
+
+Version 1 remains available under `/api/v1` and is protected with the original `X-API-KEY` contract. This keeps existing service-to-service consumers working without a migration.
+
+Version 2 is available under `/api/v2` and is protected with JWT Bearer authentication. Clients call `/api/v2/auth/login`, receive a signed token, and send it as `Authorization: Bearer <token>` for protected v2 endpoints.
+
+Both versions call the same Application-layer queries and handlers. That keeps conversion behavior consistent while allowing each version to evolve its HTTP and authentication contract independently.
+
 ## Request Flow
 
-1. API key middleware validates `X-API-KEY`.
-2. Controllers translate HTTP requests into MediatR queries.
-3. FluentValidation runs through the MediatR pipeline.
-4. Query handlers load unit metadata through `IUnitRepository`.
-5. `IConversionStrategyFactory` resolves the correct strategy for the category.
-6. The handler returns a DTO to the controller.
-7. Global exception middleware converts validation and domain errors to `ProblemDetails`.
+1. v1 requests authenticate through the API-key authentication scheme.
+2. v2 requests authenticate through the JWT Bearer authentication scheme.
+3. Controllers translate HTTP requests into MediatR queries.
+4. FluentValidation runs through the MediatR pipeline.
+5. Query handlers load unit metadata through `IUnitRepository`.
+6. `IConversionStrategyFactory` resolves the correct strategy for the category.
+7. The handler returns a DTO to the controller.
+8. Global exception middleware converts validation and domain errors to `ProblemDetails`.
 
 ## Adding a Unit
 
@@ -34,5 +43,9 @@ For temperature, add the unit metadata and extend `TemperatureConversionStrategy
 4. Register the strategy in `Infrastructure.DependencyInjection`.
 5. Add tests for normal and boundary conversions.
 
-The public endpoint shape remains unchanged because callers already supply `category`, `fromUnit`, `toUnit`, and `value`.
+The public conversion shape remains unchanged because callers already supply `category`, `fromUnit`, `toUnit`, and `value`.
+
+## Adding a Future API Version
+
+Add new controllers under a new route prefix such as `/api/v3`, choose the authentication scheme for that version, and keep shared business behavior in the Application layer. Avoid duplicating conversion logic in controllers.
 

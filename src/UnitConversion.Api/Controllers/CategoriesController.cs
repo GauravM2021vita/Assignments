@@ -1,5 +1,7 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UnitConversion.Api.Authentication;
 using UnitConversion.Application.Categories;
 using UnitConversion.Application.Categories.Dtos;
 
@@ -9,8 +11,9 @@ namespace UnitConversion.Api.Controllers;
 /// Exposes supported unit categories and unit metadata.
 /// </summary>
 [ApiController]
+[Authorize(AuthenticationSchemes = ApiKeyAuthenticationDefaults.AuthenticationScheme)]
 [Route("api/v1/categories")]
-[Tags("Categories", "Units")]
+[Tags("V1 Categories", "V1 Units")]
 public sealed class CategoriesController(IMediator mediator) : ControllerBase
 {
     /// <summary>
