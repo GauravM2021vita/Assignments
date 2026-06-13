@@ -1,0 +1,34 @@
+<section class="login-panel">
+  <div>
+    <p class="eyebrow">Version 2</p>
+    <h1>Sign in to the unit conversion client</h1>
+    <p class="intro">Use the demo credentials to receive a JWT and exercise the protected API.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>
+      Username
+      <input type="text" formControlName="username" autocomplete="username" />
+    </label>
+    @if (form.controls.username.touched && form.controls.username.invalid) {
+      <p class="field-error">Username is required.</p>
+    }
+
+    <label>
+      Password
+      <input type="password" formControlName="password" autocomplete="current-password" />
+    </label>
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <p class="field-error">Password is required.</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <button type="submit" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
+    </button>
+  </form>
+</section>
+
