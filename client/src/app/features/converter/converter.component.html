@@ -1,0 +1,70 @@
+<section class="page-heading">
+  <p class="eyebrow">Version 2 JWT API</p>
+  <h1>Convert units</h1>
+  <p>Choose a category, source unit, target unit, and value to call the protected conversion endpoint.</p>
+</section>
+
+<section class="workspace">
+  <form class="converter-form" [formGroup]="form" (ngSubmit)="convert()" novalidate>
+    <label>
+      Category
+      <select formControlName="category" [disabled]="isLoadingCategories">
+        @for (category of categories; track category.slug) {
+          <option [value]="category.slug">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="unit-grid">
+      <label>
+        From
+        <select formControlName="fromUnit" [disabled]="isLoadingUnits || units.length === 0">
+          <option value="">Select unit</option>
+          @for (unit of units; track unit.id) {
+            <option [value]="unit.id">{{ unit.name }} ({{ unit.symbol }})</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        To
+        <select formControlName="toUnit" [disabled]="isLoadingUnits || units.length === 0">
+          <option value="">Select unit</option>
+          @for (unit of units; track unit.id) {
+            <option [value]="unit.id">{{ unit.name }} ({{ unit.symbol }})</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Value
+      <input type="number" formControlName="value" />
+    </label>
+
+    @if (form.controls.value.touched && form.controls.value.invalid) {
+      <p class="field-error">Enter a value between -1,000,000,000 and 1,000,000,000.</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-banner">{{ errorMessage }}</p>
+    }
+
+    <button type="submit" [disabled]="isConverting || isLoadingUnits">
+      {{ isConverting ? 'Converting...' : 'Convert' }}
+    </button>
+  </form>
+
+  <aside class="result-panel">
+    @if (isLoadingCategories || isLoadingUnits) {
+      <p class="muted">Loading API metadata...</p>
+    } @else if (result) {
+      <p class="result-label">Result</p>
+      <strong>{{ result.convertedValue }} {{ result.targetSymbol }}</strong>
+      <span>{{ result.inputValue }} {{ result.fromUnit }} equals {{ result.convertedValue }} {{ result.toUnit }}</span>
+    } @else {
+      <p class="muted">Run a conversion to see the API response here.</p>
+    }
+  </aside>
+</section>
+
